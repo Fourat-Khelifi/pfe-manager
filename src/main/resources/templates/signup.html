@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Inscription étudiant</title>
+</head>
+<body>
+<h1>Inscription étudiant</h1>
+<form th:action="@{/signup}" th:object="${user}" method="post">
+    <p th:if="${#fields.hasGlobalErrors()}" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+    <label for="email">Email</label>
+    <input id="email" th:field="*{email}" type="email" required>
+    <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+    <label for="password">Mot de passe</label>
+    <input id="password" name="password" type="password" required minlength="8">
+    <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+    <label for="nom">Nom</label>
+    <input id="nom" th:field="*{nom}" required>
+    <p th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></p>
+    <label for="prenom">Prénom</label>
+    <input id="prenom" th:field="*{prenom}" required>
+    <p th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></p>
+    <label for="niveau">Niveau</label>
+    <select id="niveau" th:field="*{niveau}" required onchange="filterSpecialites()">
+        <option value="">Choisir un niveau</option>
+        <option value="LICENCE">Licence</option>
+        <option value="INGENIEUR">Ingénieur</option>
+    </select>
+    <p th:if="${#fields.hasErrors('niveau')}" th:errors="*{niveau}"></p>
+    <label for="specialite">Spécialité</label>
+    <select id="specialite" th:field="*{specialite}" required>
+        <option value="">Choisir une spécialité</option>
+        <option value="IM" data-niveau="LICENCE">IM</option>
+        <option value="MIME" data-niveau="LICENCE">MIME</option>
+        <option value="CM" data-niveau="LICENCE">CM</option>
+        <option value="INLOG" data-niveau="INGENIEUR">INLOG</option>
+        <option value="INREV" data-niveau="INGENIEUR">INREV</option>
+    </select>
+    <p th:if="${#fields.hasErrors('specialite')}" th:errors="*{specialite}"></p>
+    <label for="matricule">Matricule</label>
+    <input id="matricule" th:field="*{matricule}" type="text" inputmode="numeric"
+           pattern="[0-9]{8}" minlength="8" maxlength="8" required>
+    <p th:if="${#fields.hasErrors('matricule')}" th:errors="*{matricule}"></p>
+    <button type="submit">Créer mon compte étudiant</button>
+</form>
+<p><a th:href="@{/login}">Retour à la connexion</a></p>
+<script>
+    function filterSpecialites() {
+        const niveau = document.getElementById("niveau").value;
+        const specialite = document.getElementById("specialite");
+
+        for (const option of specialite.options) {
+            if (option.dataset.niveau) {
+                option.hidden = option.dataset.niveau !== niveau;
+                option.disabled = option.hidden;
+                if (option.disabled && option.selected) {
+                    specialite.value = "";
+                }
+            }
+        }
+    }
+
+    filterSpecialites();
+</script>
+</body>
+</html>

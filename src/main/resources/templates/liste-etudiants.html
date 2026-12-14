@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des étudiants</title>
+</head>
+<body>
+<h1>Étudiants</h1>
+<table>
+    <thead>
+    <tr>
+        <th>Email</th>
+        <th>Nom</th>
+        <th>Prénom</th>
+        <th>Niveau</th>
+        <th>Spécialité</th>
+        <th>Matricule</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="etudiant : ${etudiants}">
+        <td th:text="${etudiant.email()}"></td>
+        <td th:text="${etudiant.nom()}"></td>
+        <td th:text="${etudiant.prenom()}"></td>
+        <td th:text="${etudiant.niveau()}"></td>
+        <td th:text="${etudiant.specialite()}"></td>
+        <td th:text="${etudiant.matricule()}"></td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(etudiants)}">
+        <td colspan="6">Aucun étudiant inscrit.</td>
+    </tr>
+    </tbody>
+</table>
+<p><a th:href="@{/admin}">Retour à la gestion des utilisateurs</a></p>
+</body>
+</html>

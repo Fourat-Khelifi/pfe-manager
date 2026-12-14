@@ -1,0 +1,13 @@
+package com.example.pfemanager.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record CreationEnseignantDto(
+        @NotBlank @Email String email,
+        @NotBlank @Size(min = 8) String password,
+        @NotBlank String nom,
+        @NotBlank String prenom,
+        int nombreMaximumPfe) {
+}

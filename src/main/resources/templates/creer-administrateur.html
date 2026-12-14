@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Créer un administrateur</title>
+</head>
+<body>
+<h1>Créer un administrateur</h1>
+<form th:action="@{/admin/administrateurs}" th:object="${admin}" method="post">
+    <p th:if="${#fields.hasGlobalErrors()}" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+    <label for="email">Email</label>
+    <input id="email" th:field="*{email}" type="email" required>
+    <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+    <label for="password">Mot de passe initial</label>
+    <input id="password" name="password" type="password" required minlength="8">
+    <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+    <button type="submit">Créer l'administrateur</button>
+</form>
+<p><a th:href="@{/admin}">Retour</a></p>
+</body>
+</html>

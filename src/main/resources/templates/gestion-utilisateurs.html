@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des utilisateurs</title>
+</head>
+<body>
+<h1>Gestion des utilisateurs</h1>
+<p th:if="${param.teacherCreated}">Enseignant créé.</p>
+<p th:if="${param.adminCreated}">Administrateur créé.</p>
+<ul>
+    <li><a th:href="@{/admin/etudiants}">Voir les étudiants</a></li>
+    <li><a th:href="@{/admin/enseignants}">Voir les enseignants</a></li>
+    <li><a th:href="@{/admin/enseignants/nouveau}">Créer un enseignant</a></li>
+    <li><a th:href="@{/admin/administrateurs/nouveau}">Créer un administrateur</a></li>
+</ul>
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Se déconnecter</button>
+</form>
+</body>
+</html>

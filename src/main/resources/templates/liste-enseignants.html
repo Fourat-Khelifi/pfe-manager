@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des enseignants</title>
+</head>
+<body>
+<h1>Enseignants</h1>
+<p th:if="${param.capacityUpdated}">Capacité de PFE mise à jour.</p>
+<p th:if="${#fields.hasErrors('capaciteForm.nombreMaximumPfe')}">
+    La capacité doit être un nombre positif ou nul.
+</p>
+<table>
+    <thead>
+    <tr>
+        <th>Email</th>
+        <th>Nom</th>
+        <th>Prénom</th>
+        <th>Nombre maximum de PFE encadrables</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="enseignant : ${enseignants}">
+        <td th:text="${enseignant.email()}"></td>
+        <td th:text="${enseignant.nom()}"></td>
+        <td th:text="${enseignant.prenom()}"></td>
+        <td>
+            <form th:action="@{/admin/enseignants/{id}/capacite(id=${enseignant.id()})}" method="post">
+                <input type="number" name="nombreMaximumPfe" min="0" required
+                       th:value="${enseignant.nombreMaximumPfe()}">
+                <button type="submit">Modifier</button>
+            </form>
+        </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(enseignants)}">
+        <td colspan="4">Aucun enseignant enregistré.</td>
+    </tr>
+    </tbody>
+</table>
+<p><a th:href="@{/admin}">Retour à la gestion des utilisateurs</a></p>
+</body>
+</html>

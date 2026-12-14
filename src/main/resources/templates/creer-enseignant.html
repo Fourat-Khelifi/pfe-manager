@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Créer un enseignant</title>
+</head>
+<body>
+<h1>Créer un enseignant</h1>
+<form th:action="@{/admin/enseignants}" th:object="${enseignant}" method="post">
+    <p th:if="${#fields.hasGlobalErrors()}" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+    <label for="email">Email</label>
+    <input id="email" th:field="*{email}" type="email" required>
+    <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+    <label for="nom">Nom</label>
+    <input id="nom" th:field="*{nom}" required>
+    <p th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></p>
+    <label for="prenom">Prénom</label>
+    <input id="prenom" th:field="*{prenom}" required>
+    <p th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></p>
+    <label for="password">Mot de passe initial</label>
+    <input id="password" name="password" type="password" required minlength="8">
+    <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+    <label for="nombreMaximumPfe">Nombre maximum de PFE encadrables</label>
+    <input id="nombreMaximumPfe" th:field="*{nombreMaximumPfe}" type="number" min="0" required>
+    <p th:if="${#fields.hasErrors('nombreMaximumPfe')}" th:errors="*{nombreMaximumPfe}"></p>
+    <button type="submit">Créer l'enseignant</button>
+</form>
+<p><a th:href="@{/admin}">Retour</a></p>
+</body>
+</html>
