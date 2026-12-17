@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Sujets de PFE à encadrer</title>
+</head>
+<body>
+<h1>Sujets de PFE à encadrer</h1>
+<p th:if="${message}" th:text="${message}"></p>
+<p th:if="${erreur}" th:text="${erreur}"></p>
+
+<h2>Sujets disponibles</h2>
+<p th:if="${#lists.isEmpty(sujetsDisponibles)}">Aucun sujet disponible.</p>
+<table>
+    <thead>
+    <tr>
+        <th>Titre</th>
+        <th>Description</th>
+        <th>Technologies</th>
+        <th>Entreprise</th>
+        <th>Étudiant porteur</th>
+        <th>Binôme</th>
+        <th>Encadrant professionnel</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="sujet : ${sujetsDisponibles}">
+        <td th:text="${sujet.titre()}"></td>
+        <td th:text="${sujet.description()}"></td>
+        <td th:text="${sujet.technologies()}"></td>
+        <td th:text="${sujet.entrepriseAccueil()}"></td>
+        <td th:text="${sujet.porteur()}"></td>
+        <td th:text="${sujet.binome()}"></td>
+        <td th:text="${sujet.encadrantProfessionnel()}"></td>
+        <td>
+            <form th:action="@{/enseignant/sujets/{id}/encadrer(id=${sujet.id()})}" method="post">
+                <button type="submit">Encadrer</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>Mes sujets encadrés</h2>
+<p th:if="${#lists.isEmpty(sujetsEncadres)}">Vous n'encadrez aucun sujet.</p>
+<table>
+    <thead>
+    <tr>
+        <th>Titre</th>
+        <th>Description</th>
+        <th>Étudiant porteur</th>
+        <th>Binôme</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="sujet : ${sujetsEncadres}">
+        <td th:text="${sujet.titre()}"></td>
+        <td th:text="${sujet.description()}"></td>
+        <td th:text="${sujet.porteur()}"></td>
+        <td th:text="${sujet.binome()}"></td>
+        <td>
+            <form th:if="${desistementPossible}"
+                  th:action="@{/enseignant/sujets/{id}/desister(id=${sujet.id()})}" method="post">
+                <button type="submit">Se désister</button>
+            </form>
+            <span th:unless="${desistementPossible}">Date limite dépassée</span>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Se déconnecter</button>
+</form>
+</body>
+</html>

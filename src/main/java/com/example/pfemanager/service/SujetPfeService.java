@@ -16,4 +16,14 @@ public interface SujetPfeService {
     NiveauEtude findNiveauEtude(String emailEtudiant);
 
     boolean confirmerBinome(Long sujetId, String emailBinome);
+
+    List<SujetPfeListeDto> findSujetsDisponibles();
+
+    List<SujetPfeListeDto> findSujetsEncadres(String emailEnseignant);
+
+    boolean encadrerSujet(Long sujetId, String emailEnseignant);
+
+    boolean seDesister(Long sujetId, String emailEnseignant);
+
+    boolean desistementPossible();
 }

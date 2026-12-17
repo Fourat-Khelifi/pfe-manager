@@ -3,16 +3,21 @@ package com.example.pfemanager.service.impl;
 import com.example.pfemanager.dto.DepotSujetPfeDto;
 import com.example.pfemanager.dto.SujetPfeListeDto;
 import com.example.pfemanager.model.Etudiant;
+import com.example.pfemanager.model.Enseignant;
 import com.example.pfemanager.model.NiveauEtude;
 import com.example.pfemanager.model.ParticipantPfe;
 import com.example.pfemanager.model.RoleParticipantPfe;
 import com.example.pfemanager.model.StatutSujetPfe;
 import com.example.pfemanager.model.SujetPfe;
 import com.example.pfemanager.repository.EtudiantRepository;
+import com.example.pfemanager.repository.EnseignantRepository;
 import com.example.pfemanager.repository.ParticipantPfeRepository;
 import com.example.pfemanager.repository.SujetPfeRepository;
 import com.example.pfemanager.service.SujetPfeService;
 import java.util.List;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,16 +25,22 @@ import org.springframework.transaction.annotation.Transactional;
 public class SujetPfeServiceImpl implements SujetPfeService {
 
     private final EtudiantRepository etudiantRepository;
+    private final EnseignantRepository enseignantRepository;
     private final SujetPfeRepository sujetPfeRepository;
     private final ParticipantPfeRepository participantPfeRepository;
+    private final LocalDate dateLimiteDesistement;
 
     public SujetPfeServiceImpl(
             EtudiantRepository etudiantRepository,
+            EnseignantRepository enseignantRepository,
             SujetPfeRepository sujetPfeRepository,
-            ParticipantPfeRepository participantPfeRepository) {
+            ParticipantPfeRepository participantPfeRepository,
+            @Value("${pfe.date-limite-desistement}") LocalDate dateLimiteDesistement) {
         this.etudiantRepository = etudiantRepository;
+        this.enseignantRepository = enseignantRepository;
         this.sujetPfeRepository = sujetPfeRepository;
         this.participantPfeRepository = participantPfeRepository;
+        this.dateLimiteDesistement = dateLimiteDesistement;
     }
 
     @Override
@@ -126,6 +137,77 @@ public class SujetPfeServiceImpl implements SujetPfeService {
         }
         participant.getSujet().confirmerBinome();
         return true;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SujetPfeListeDto> findSujetsDisponibles() {
+        return sujetPfeRepository
+                .findByStatutAndEnseignantIsNullOrderByIdDesc(StatutSujetPfe.DEPOSE)
+                .stream()
+                .map(this::toListeDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SujetPfeListeDto> findSujetsEncadres(String emailEnseignant) {
+        return sujetPfeRepository.findByEnseignant_EmailOrderByIdDesc(emailEnseignant)
+                .stream()
+                .map(this::toListeDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public boolean encadrerSujet(Long sujetId, String emailEnseignant) {
+        var enseignantResult = enseignantRepository.findByEmailForUpdate(emailEnseignant);
+        if (enseignantResult.isEmpty()) {
+            return false;
+        }
+        Enseignant enseignant = enseignantResult.get();
+        if (enseignant.getNombreMaximumPfe() == null
+                || sujetPfeRepository.countByEnseignant_Id(enseignant.getId())
+                        >= enseignant.getNombreMaximumPfe()) {
+            return false;
+        }
+
+        var sujetResult = sujetPfeRepository.findByIdForUpdate(sujetId);
+        if (sujetResult.isEmpty()) {
+            return false;
+        }
+        SujetPfe sujet = sujetResult.get();
+        if (sujet.getStatut() != StatutSujetPfe.DEPOSE || sujet.getEnseignant() != null) {
+            return false;
+        }
+
+        sujet.setEnseignant(enseignant);
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public boolean seDesister(Long sujetId, String emailEnseignant) {
+        if (!desistementPossible()) {
+            return false;
+        }
+        var sujetResult = sujetPfeRepository.findByIdForUpdate(sujetId);
+        if (sujetResult.isEmpty()) {
+            return false;
+        }
+        SujetPfe sujet = sujetResult.get();
+        if (sujet.getEnseignant() == null
+                || !sujet.getEnseignant().getEmail().equals(emailEnseignant)) {
+            return false;
+        }
+
+        sujet.setEnseignant(null);
+        return true;
+    }
+
+    @Override
+    public boolean desistementPossible() {
+        return !LocalDate.now(ZoneId.of("Europe/Paris")).isAfter(dateLimiteDesistement);
     }
 
     private boolean isAvailable(Etudiant etudiant) {

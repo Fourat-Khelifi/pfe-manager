@@ -54,9 +54,4 @@ public class AuthentificationController {
         return "Connecté en tant que " + authentication.getName();
     }
 
-    @GetMapping("/enseignant")
-    @ResponseBody
-    public String enseignant() {
-        return "Espace enseignant";
-    }
 }
