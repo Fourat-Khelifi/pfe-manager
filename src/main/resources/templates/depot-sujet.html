@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Déposer un sujet de PFE</title>
+</head>
+<body>
+<h1>Déposer un sujet de PFE</h1>
+<p th:if="${requiresPartner}">En licence, le dépôt se fait en binôme. Saisissez le matricule à 8 chiffres de votre binôme.</p>
+<p th:unless="${requiresPartner}">Les étudiants ingénieurs déposent leur sujet seuls.</p>
+<p th:if="${erreurDepot}" th:text="${erreurDepot}"></p>
+<form th:action="@{/etudiant/sujets}" th:object="${sujet}" method="post">
+    <p th:if="${#fields.hasGlobalErrors()}" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+    <label for="titre">Titre</label>
+    <input id="titre" th:field="*{titre}" maxlength="255" required>
+    <p th:if="${#fields.hasErrors('titre')}" th:errors="*{titre}"></p>
+
+    <label for="description">Description</label>
+    <textarea id="description" th:field="*{description}" maxlength="5000" required></textarea>
+    <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+
+    <label for="technologies">Technologies</label>
+    <textarea id="technologies" th:field="*{technologies}" maxlength="2000" required></textarea>
+    <p th:if="${#fields.hasErrors('technologies')}" th:errors="*{technologies}"></p>
+
+    <label for="entrepriseAccueil">Entreprise d'accueil</label>
+    <input id="entrepriseAccueil" th:field="*{entrepriseAccueil}" maxlength="255" required>
+    <p th:if="${#fields.hasErrors('entrepriseAccueil')}" th:errors="*{entrepriseAccueil}"></p>
+
+    <label for="encadrantProfessionnel">Encadrant professionnel (facultatif)</label>
+    <input id="encadrantProfessionnel" th:field="*{encadrantProfessionnel}" maxlength="255">
+    <p th:if="${#fields.hasErrors('encadrantProfessionnel')}" th:errors="*{encadrantProfessionnel}"></p>
+
+    <div th:if="${requiresPartner}">
+        <label for="matriculeBinome">Matricule du binôme</label>
+        <input id="matriculeBinome" th:field="*{matriculeBinome}" inputmode="numeric"
+               pattern="[0-9]{8}" minlength="8" maxlength="8" required>
+        <p th:if="${#fields.hasErrors('matriculeBinome')}" th:errors="*{matriculeBinome}"></p>
+    </div>
+
+    <button type="submit">Déposer le sujet</button>
+</form>
+<p><a th:href="@{/etudiant}">Retour à l'espace étudiant</a></p>
+</body>
+</html>

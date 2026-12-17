@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Invitations de binôme</title>
+</head>
+<body>
+<h1>Invitations de binôme à confirmer</h1>
+<p th:if="${confirmationReussie}">Le binôme est confirmé et le sujet est déposé.</p>
+<p th:if="${erreur}" th:text="${erreur}"></p>
+<section th:each="sujet : ${sujets}">
+    <h2 th:text="${sujet.titre()}"></h2>
+    <p th:text="${sujet.description()}"></p>
+    <p>Technologies : <span th:text="${sujet.technologies()}"></span></p>
+    <p>Entreprise : <span th:text="${sujet.entrepriseAccueil()}"></span></p>
+    <p>Proposé par : <span th:text="${sujet.porteur()}"></span></p>
+    <form th:action="@{/etudiant/sujets/{id}/confirmer(id=${sujet.id()})}" method="post">
+        <button type="submit">Confirmer ma participation</button>
+    </form>
+</section>
+<p th:if="${#lists.isEmpty(sujets)}">Aucune invitation en attente.</p>
+<p><a th:href="@{/etudiant}">Retour à l'espace étudiant</a></p>
+</body>
+</html>

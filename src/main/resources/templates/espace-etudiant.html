@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Espace étudiant</title>
+</head>
+<body>
+<h1>Espace étudiant</h1>
+<ul>
+    <li><a th:href="@{/etudiant/sujets/nouveau}">Déposer un sujet de PFE</a></li>
+    <li><a th:href="@{/etudiant/sujets}">Mes sujets</a></li>
+    <li><a th:href="@{/etudiant/sujets/confirmations}">Invitations de binôme</a></li>
+</ul>
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Se déconnecter</button>
+</form>
+</body>
+</html>

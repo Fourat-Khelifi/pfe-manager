@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes sujets de PFE</title>
+</head>
+<body>
+<h1>Mes sujets de PFE</h1>
+<p th:if="${param.depose}">Sujet enregistré.</p>
+<p th:each="sujet : ${sujets}">
+    <strong th:text="${sujet.titre()}"></strong>
+    — <span th:text="${sujet.statut()}"></span><br>
+    <span th:text="${sujet.description()}"></span><br>
+    Technologies : <span th:text="${sujet.technologies()}"></span><br>
+    Entreprise : <span th:text="${sujet.entrepriseAccueil()}"></span><br>
+    Encadrant professionnel : <span th:text="${sujet.encadrantProfessionnel()}"></span><br>
+    Porteur : <span th:text="${sujet.porteur()}"></span><br>
+    Binôme : <span th:text="${sujet.binome() != null ? sujet.binome() : 'Aucun'}"></span>
+</p>
+<p th:if="${#lists.isEmpty(sujets)}">Vous ne participez à aucun sujet de PFE.</p>
+<p><a th:href="@{/etudiant}">Retour à l'espace étudiant</a></p>
+</body>
+</html>
