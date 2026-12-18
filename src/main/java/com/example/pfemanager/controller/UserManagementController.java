@@ -1,5 +1,6 @@
 package com.example.pfemanager.controller;
 
+import com.example.pfemanager.dto.CreationSoutenanceDto;
 import com.example.pfemanager.dto.CreationEnseignantDto;
 import com.example.pfemanager.dto.ModificationCapaciteDto;
 import com.example.pfemanager.dto.UserCreateDto;
@@ -38,6 +39,7 @@ public class UserManagementController {
     @GetMapping("/admin/sujets")
     public String subjectWorkflow(Model model) {
         model.addAttribute("sujets", sujetPfeService.findTousLesSujets());
+        model.addAttribute("enseignants", userService.findAllEnseignants());
         return "gestion-sujets-pfe";
     }
 
@@ -57,12 +59,18 @@ public class UserManagementController {
     @PostMapping("/admin/sujets/{id}/planifier")
     public String planifierSoutenance(
             @PathVariable Long id,
+            @Valid @ModelAttribute("soutenance") CreationSoutenanceDto soutenance,
+            BindingResult bindingResult,
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
-        if (sujetPfeService.planifierSoutenance(id, authentication.getName())) {
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("erreur", "Complétez correctement les informations de soutenance.");
+            return "redirect:/admin/sujets";
+        }
+        if (sujetPfeService.creerSoutenance(id, soutenance, authentication.getName())) {
             redirectAttributes.addFlashAttribute("message", "Soutenance planifiée.");
         } else {
-            redirectAttributes.addFlashAttribute("erreur", "La soutenance ne peut pas être planifiée.");
+            redirectAttributes.addFlashAttribute("erreur", "Conflit de jury, de salle ou de créneau.");
         }
         return "redirect:/admin/sujets";
     }

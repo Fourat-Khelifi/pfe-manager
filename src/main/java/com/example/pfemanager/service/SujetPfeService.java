@@ -1,5 +1,6 @@
 package com.example.pfemanager.service;
 
+import com.example.pfemanager.dto.CreationSoutenanceDto;
 import com.example.pfemanager.dto.DepotSujetPfeDto;
 import com.example.pfemanager.dto.SujetPfeListeDto;
 import com.example.pfemanager.model.NiveauEtude;
@@ -27,7 +28,7 @@ public interface SujetPfeService {
 
     boolean validerSujet(Long sujetId, String emailAdministrateur);
 
-    boolean planifierSoutenance(Long sujetId, String emailAdministrateur);
+    boolean creerSoutenance(Long sujetId, CreationSoutenanceDto dto, String emailAdministrateur);
 
     boolean marquerSoutenu(Long sujetId, String emailAdministrateur);
 

@@ -33,6 +33,39 @@
             </form>
             <form th:if="${sujet.statut().name() == 'ENCADRE'}"
                   th:action="@{/admin/sujets/{id}/planifier(id=${sujet.id()})}" method="post">
+                <label>Date
+                    <input type="date" name="date" required>
+                </label>
+                <label>Heure
+                    <input type="time" name="heure" required>
+                </label>
+                <label>Salle
+                    <input type="text" name="salle" required>
+                </label>
+                <label>Rapporteur
+                    <select name="rapporteurId" required>
+                        <option value="">Choisir</option>
+                        <option th:each="enseignant : ${enseignants}"
+                                th:value="${enseignant.id()}"
+                                th:text="${enseignant.prenom() + ' ' + enseignant.nom()}"></option>
+                    </select>
+                </label>
+                <label>Président
+                    <select name="presidentId" required>
+                        <option value="">Choisir</option>
+                        <option th:each="enseignant : ${enseignants}"
+                                th:value="${enseignant.id()}"
+                                th:text="${enseignant.prenom() + ' ' + enseignant.nom()}"></option>
+                    </select>
+                </label>
+                <label>Membre (optionnel)
+                    <select name="membreId">
+                        <option value="">Aucun</option>
+                        <option th:each="enseignant : ${enseignants}"
+                                th:value="${enseignant.id()}"
+                                th:text="${enseignant.prenom() + ' ' + enseignant.nom()}"></option>
+                    </select>
+                </label>
                 <button type="submit">Planifier la soutenance</button>
             </form>
             <form th:if="${sujet.statut().name() == 'SOUTENANCE_PLANIFIEE'}"

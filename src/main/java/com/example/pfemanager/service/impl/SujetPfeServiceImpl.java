@@ -1,5 +1,6 @@
 package com.example.pfemanager.service.impl;
 
+import com.example.pfemanager.dto.CreationSoutenanceDto;
 import com.example.pfemanager.dto.DepotSujetPfeDto;
 import com.example.pfemanager.dto.SujetPfeListeDto;
 import com.example.pfemanager.model.Etudiant;
@@ -9,10 +10,12 @@ import com.example.pfemanager.model.ParticipantPfe;
 import com.example.pfemanager.model.RoleParticipantPfe;
 import com.example.pfemanager.model.StatutSujetPfe;
 import com.example.pfemanager.model.SujetPfe;
+import com.example.pfemanager.model.SoutenancePfe;
 import com.example.pfemanager.repository.AdminRepository;
 import com.example.pfemanager.repository.EtudiantRepository;
 import com.example.pfemanager.repository.EnseignantRepository;
 import com.example.pfemanager.repository.ParticipantPfeRepository;
+import com.example.pfemanager.repository.SoutenancePfeRepository;
 import com.example.pfemanager.repository.SujetPfeRepository;
 import com.example.pfemanager.service.SujetPfeService;
 import java.util.List;
@@ -30,6 +33,7 @@ public class SujetPfeServiceImpl implements SujetPfeService {
     private final SujetPfeRepository sujetPfeRepository;
     private final ParticipantPfeRepository participantPfeRepository;
     private final AdminRepository adminRepository;
+    private final SoutenancePfeRepository soutenancePfeRepository;
     private final LocalDate dateLimiteDesistement;
 
     public SujetPfeServiceImpl(
@@ -38,12 +42,14 @@ public class SujetPfeServiceImpl implements SujetPfeService {
             SujetPfeRepository sujetPfeRepository,
             ParticipantPfeRepository participantPfeRepository,
             AdminRepository adminRepository,
+            SoutenancePfeRepository soutenancePfeRepository,
             @Value("${pfe.date-limite-desistement}") LocalDate dateLimiteDesistement) {
         this.etudiantRepository = etudiantRepository;
         this.enseignantRepository = enseignantRepository;
         this.sujetPfeRepository = sujetPfeRepository;
         this.participantPfeRepository = participantPfeRepository;
         this.adminRepository = adminRepository;
+        this.soutenancePfeRepository = soutenancePfeRepository;
         this.dateLimiteDesistement = dateLimiteDesistement;
     }
 
@@ -229,7 +235,7 @@ public class SujetPfeServiceImpl implements SujetPfeService {
 
     @Override
     @Transactional
-    public boolean planifierSoutenance(Long sujetId, String emailAdministrateur) {
+    public boolean creerSoutenance(Long sujetId, CreationSoutenanceDto dto, String emailAdministrateur) {
         if (!isAdmin(emailAdministrateur)) {
             return false;
         }
@@ -238,9 +244,78 @@ public class SujetPfeServiceImpl implements SujetPfeService {
             return false;
         }
         SujetPfe sujet = sujetResult.get();
-        if (sujet.getStatut() != StatutSujetPfe.ENCADRE) {
+        if (sujet.getStatut() != StatutSujetPfe.ENCADRE || sujet.getEnseignant() == null) {
             return false;
         }
+
+        var rapporteurResult = enseignantRepository.findById(dto.rapporteurId());
+        var presidentResult = enseignantRepository.findById(dto.presidentId());
+        if (rapporteurResult.isEmpty() || presidentResult.isEmpty()) {
+            return false;
+        }
+
+        Enseignant encadrant = sujet.getEnseignant();
+        Enseignant rapporteur = rapporteurResult.get();
+        Enseignant president = presidentResult.get();
+        Enseignant membre = null;
+        if (dto.membreId() != null) {
+            var membreResult = enseignantRepository.findById(dto.membreId());
+            if (membreResult.isEmpty()) {
+                return false;
+            }
+            membre = membreResult.get();
+        }
+
+        java.util.Set<Long> juryIds = new java.util.HashSet<>();
+        juryIds.add(encadrant.getId());
+        juryIds.add(rapporteur.getId());
+        juryIds.add(president.getId());
+        if (membre != null) {
+            juryIds.add(membre.getId());
+        }
+        if (juryIds.size() != (membre == null ? 3 : 4)) {
+            return false;
+        }
+
+        String salle = dto.salle().trim();
+        if (salle.isBlank()) {
+            return false;
+        }
+        if (soutenancePfeRepository.existsByDateAndHeureAndSalleIgnoreCase(dto.date(), dto.heure(), salle)) {
+            return false;
+        }
+
+        for (SoutenancePfe soutenance : soutenancePfeRepository.findByDateAndHeure(dto.date(), dto.heure())) {
+            if (soutenance.getEncadrant().getId().equals(encadrant.getId())
+                    || soutenance.getRapporteur().getId().equals(encadrant.getId())
+                    || soutenance.getPresident().getId().equals(encadrant.getId())
+                    || (soutenance.getMembre() != null && soutenance.getMembre().getId().equals(encadrant.getId()))
+                    || soutenance.getEncadrant().getId().equals(rapporteur.getId())
+                    || soutenance.getRapporteur().getId().equals(rapporteur.getId())
+                    || soutenance.getPresident().getId().equals(rapporteur.getId())
+                    || (soutenance.getMembre() != null && soutenance.getMembre().getId().equals(rapporteur.getId()))
+                    || soutenance.getEncadrant().getId().equals(president.getId())
+                    || soutenance.getRapporteur().getId().equals(president.getId())
+                    || soutenance.getPresident().getId().equals(president.getId())
+                    || (soutenance.getMembre() != null && soutenance.getMembre().getId().equals(president.getId()))
+                    || (membre != null && (soutenance.getEncadrant().getId().equals(membre.getId())
+                            || soutenance.getRapporteur().getId().equals(membre.getId())
+                            || soutenance.getPresident().getId().equals(membre.getId())
+                            || (soutenance.getMembre() != null && soutenance.getMembre().getId().equals(membre.getId()))))) {
+                return false;
+            }
+        }
+
+        SoutenancePfe soutenance = new SoutenancePfe();
+        soutenance.setSujet(sujet);
+        soutenance.setDate(dto.date());
+        soutenance.setHeure(dto.heure());
+        soutenance.setSalle(salle);
+        soutenance.setEncadrant(encadrant);
+        soutenance.setRapporteur(rapporteur);
+        soutenance.setPresident(president);
+        soutenance.setMembre(membre);
+        soutenancePfeRepository.save(soutenance);
         sujet.planifierSoutenance();
         return true;
     }

@@ -10,6 +10,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface EnseignantRepository extends JpaRepository<Enseignant, Long> {
 
+    Optional<Enseignant> findByEmail(String email);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select enseignant from Enseignant enseignant where enseignant.email = :email")
     Optional<Enseignant> findByEmailForUpdate(@Param("email") String email);
