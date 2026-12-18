@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des sujets PFE</title>
+</head>
+<body>
+<h1>Gestion des sujets PFE</h1>
+<p th:if="${message}" th:text="${message}"></p>
+<p th:if="${erreur}" th:text="${erreur}"></p>
+
+<p th:if="${#lists.isEmpty(sujets)}">Aucun sujet PFE.</p>
+<table>
+    <thead>
+    <tr>
+        <th>Titre</th>
+        <th>Étudiant porteur</th>
+        <th>Binôme</th>
+        <th>Statut</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="sujet : ${sujets}">
+        <td th:text="${sujet.titre()}"></td>
+        <td th:text="${sujet.porteur()}"></td>
+        <td th:text="${sujet.binome() != null ? sujet.binome() : 'Aucun'}"></td>
+        <td th:text="${sujet.statut()}"></td>
+        <td>
+            <form th:if="${sujet.statut().name() == 'DEPOSE'}"
+                  th:action="@{/admin/sujets/{id}/valider(id=${sujet.id()})}" method="post">
+                <button type="submit">Valider</button>
+            </form>
+            <form th:if="${sujet.statut().name() == 'ENCADRE'}"
+                  th:action="@{/admin/sujets/{id}/planifier(id=${sujet.id()})}" method="post">
+                <button type="submit">Planifier la soutenance</button>
+            </form>
+            <form th:if="${sujet.statut().name() == 'SOUTENANCE_PLANIFIEE'}"
+                  th:action="@{/admin/sujets/{id}/soutenu(id=${sujet.id()})}" method="post">
+                <button type="submit">Marquer soutenu</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<p><a th:href="@{/admin}">Retour à la gestion</a></p>
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Se déconnecter</button>
+</form>
+</body>
+</html>

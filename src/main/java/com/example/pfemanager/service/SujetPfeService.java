@@ -25,5 +25,13 @@ public interface SujetPfeService {
 
     boolean seDesister(Long sujetId, String emailEnseignant);
 
+    boolean validerSujet(Long sujetId, String emailAdministrateur);
+
+    boolean planifierSoutenance(Long sujetId, String emailAdministrateur);
+
+    boolean marquerSoutenu(Long sujetId, String emailAdministrateur);
+
+    List<SujetPfeListeDto> findTousLesSujets();
+
     boolean desistementPossible();
 }

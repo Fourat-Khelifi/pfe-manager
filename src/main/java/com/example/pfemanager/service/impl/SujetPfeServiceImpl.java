@@ -9,6 +9,7 @@ import com.example.pfemanager.model.ParticipantPfe;
 import com.example.pfemanager.model.RoleParticipantPfe;
 import com.example.pfemanager.model.StatutSujetPfe;
 import com.example.pfemanager.model.SujetPfe;
+import com.example.pfemanager.repository.AdminRepository;
 import com.example.pfemanager.repository.EtudiantRepository;
 import com.example.pfemanager.repository.EnseignantRepository;
 import com.example.pfemanager.repository.ParticipantPfeRepository;
@@ -28,6 +29,7 @@ public class SujetPfeServiceImpl implements SujetPfeService {
     private final EnseignantRepository enseignantRepository;
     private final SujetPfeRepository sujetPfeRepository;
     private final ParticipantPfeRepository participantPfeRepository;
+    private final AdminRepository adminRepository;
     private final LocalDate dateLimiteDesistement;
 
     public SujetPfeServiceImpl(
@@ -35,11 +37,13 @@ public class SujetPfeServiceImpl implements SujetPfeService {
             EnseignantRepository enseignantRepository,
             SujetPfeRepository sujetPfeRepository,
             ParticipantPfeRepository participantPfeRepository,
+            AdminRepository adminRepository,
             @Value("${pfe.date-limite-desistement}") LocalDate dateLimiteDesistement) {
         this.etudiantRepository = etudiantRepository;
         this.enseignantRepository = enseignantRepository;
         this.sujetPfeRepository = sujetPfeRepository;
         this.participantPfeRepository = participantPfeRepository;
+        this.adminRepository = adminRepository;
         this.dateLimiteDesistement = dateLimiteDesistement;
     }
 
@@ -143,7 +147,7 @@ public class SujetPfeServiceImpl implements SujetPfeService {
     @Transactional(readOnly = true)
     public List<SujetPfeListeDto> findSujetsDisponibles() {
         return sujetPfeRepository
-                .findByStatutAndEnseignantIsNullOrderByIdDesc(StatutSujetPfe.DEPOSE)
+                .findByStatutAndEnseignantIsNullOrderByIdDesc(StatutSujetPfe.VALIDE)
                 .stream()
                 .map(this::toListeDto)
                 .toList();
@@ -177,11 +181,11 @@ public class SujetPfeServiceImpl implements SujetPfeService {
             return false;
         }
         SujetPfe sujet = sujetResult.get();
-        if (sujet.getStatut() != StatutSujetPfe.DEPOSE || sujet.getEnseignant() != null) {
+        if (sujet.getStatut() != StatutSujetPfe.VALIDE || sujet.getEnseignant() != null) {
             return false;
         }
 
-        sujet.setEnseignant(enseignant);
+        sujet.encadrer(enseignant);
         return true;
     }
 
@@ -201,13 +205,80 @@ public class SujetPfeServiceImpl implements SujetPfeService {
             return false;
         }
 
-        sujet.setEnseignant(null);
+        sujet.annulerEncadrement();
         return true;
+    }
+
+    @Override
+    @Transactional
+    public boolean validerSujet(Long sujetId, String emailAdministrateur) {
+        if (!isAdmin(emailAdministrateur)) {
+            return false;
+        }
+        var sujetResult = sujetPfeRepository.findByIdForUpdate(sujetId);
+        if (sujetResult.isEmpty()) {
+            return false;
+        }
+        SujetPfe sujet = sujetResult.get();
+        if (sujet.getStatut() != StatutSujetPfe.DEPOSE) {
+            return false;
+        }
+        sujet.valider();
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public boolean planifierSoutenance(Long sujetId, String emailAdministrateur) {
+        if (!isAdmin(emailAdministrateur)) {
+            return false;
+        }
+        var sujetResult = sujetPfeRepository.findByIdForUpdate(sujetId);
+        if (sujetResult.isEmpty()) {
+            return false;
+        }
+        SujetPfe sujet = sujetResult.get();
+        if (sujet.getStatut() != StatutSujetPfe.ENCADRE) {
+            return false;
+        }
+        sujet.planifierSoutenance();
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public boolean marquerSoutenu(Long sujetId, String emailAdministrateur) {
+        if (!isAdmin(emailAdministrateur)) {
+            return false;
+        }
+        var sujetResult = sujetPfeRepository.findByIdForUpdate(sujetId);
+        if (sujetResult.isEmpty()) {
+            return false;
+        }
+        SujetPfe sujet = sujetResult.get();
+        if (sujet.getStatut() != StatutSujetPfe.SOUTENANCE_PLANIFIEE) {
+            return false;
+        }
+        sujet.marquerSoutenu();
+        return true;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SujetPfeListeDto> findTousLesSujets() {
+        return sujetPfeRepository.findAllByOrderByIdDesc()
+                .stream()
+                .map(this::toListeDto)
+                .toList();
     }
 
     @Override
     public boolean desistementPossible() {
         return !LocalDate.now(ZoneId.of("Europe/Paris")).isAfter(dateLimiteDesistement);
+    }
+
+    private boolean isAdmin(String emailAdministrateur) {
+        return adminRepository.findByEmail(emailAdministrateur).isPresent();
     }
 
     private boolean isAvailable(Etudiant etudiant) {

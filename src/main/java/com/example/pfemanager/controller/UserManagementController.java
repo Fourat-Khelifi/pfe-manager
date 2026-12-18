@@ -3,7 +3,9 @@ package com.example.pfemanager.controller;
 import com.example.pfemanager.dto.CreationEnseignantDto;
 import com.example.pfemanager.dto.ModificationCapaciteDto;
 import com.example.pfemanager.dto.UserCreateDto;
+import com.example.pfemanager.service.SujetPfeService;
 import com.example.pfemanager.service.UserService;
+import org.springframework.security.core.Authentication;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -14,19 +16,68 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class UserManagementController {
 
     private final UserService userService;
+    private final SujetPfeService sujetPfeService;
 
-    public UserManagementController(UserService userService) {
+    public UserManagementController(UserService userService, SujetPfeService sujetPfeService) {
         this.userService = userService;
+        this.sujetPfeService = sujetPfeService;
     }
 
     @GetMapping("/admin")
     public String userManagement() {
         return "gestion-utilisateurs";
+    }
+
+    @GetMapping("/admin/sujets")
+    public String subjectWorkflow(Model model) {
+        model.addAttribute("sujets", sujetPfeService.findTousLesSujets());
+        return "gestion-sujets-pfe";
+    }
+
+    @PostMapping("/admin/sujets/{id}/valider")
+    public String validerSujet(
+            @PathVariable Long id,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        if (sujetPfeService.validerSujet(id, authentication.getName())) {
+            redirectAttributes.addFlashAttribute("message", "Sujet validé.");
+        } else {
+            redirectAttributes.addFlashAttribute("erreur", "Le sujet ne peut pas être validé.");
+        }
+        return "redirect:/admin/sujets";
+    }
+
+    @PostMapping("/admin/sujets/{id}/planifier")
+    public String planifierSoutenance(
+            @PathVariable Long id,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        if (sujetPfeService.planifierSoutenance(id, authentication.getName())) {
+            redirectAttributes.addFlashAttribute("message", "Soutenance planifiée.");
+        } else {
+            redirectAttributes.addFlashAttribute("erreur", "La soutenance ne peut pas être planifiée.");
+        }
+        return "redirect:/admin/sujets";
+    }
+
+    @PostMapping("/admin/sujets/{id}/soutenu")
+    public String marquerSoutenu(
+            @PathVariable Long id,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        if (sujetPfeService.marquerSoutenu(id, authentication.getName())) {
+            redirectAttributes.addFlashAttribute("message", "Sujet marqué soutenu.");
+        } else {
+            redirectAttributes.addFlashAttribute("erreur", "Le sujet ne peut pas être marqué soutenu.");
+        }
+        return "redirect:/admin/sujets";
     }
 
     @GetMapping("/admin/etudiants")

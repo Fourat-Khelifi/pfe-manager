@@ -79,4 +79,26 @@ public class SujetPfe {
         }
         this.statut = StatutSujetPfe.DEPOSE;
     }
+
+    public void valider() {
+        this.statut = StatutSujetPfe.VALIDE;
+    }
+
+    public void encadrer(Enseignant enseignant) {
+        this.enseignant = enseignant;
+        this.statut = StatutSujetPfe.ENCADRE;
+    }
+
+    public void annulerEncadrement() {
+        this.enseignant = null;
+        this.statut = StatutSujetPfe.VALIDE;
+    }
+
+    public void planifierSoutenance() {
+        this.statut = StatutSujetPfe.SOUTENANCE_PLANIFIEE;
+    }
+
+    public void marquerSoutenu() {
+        this.statut = StatutSujetPfe.SOUTENU;
+    }
 }

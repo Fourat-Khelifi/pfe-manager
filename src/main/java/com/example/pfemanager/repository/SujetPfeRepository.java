@@ -18,6 +18,8 @@ public interface SujetPfeRepository extends JpaRepository<SujetPfe, Long> {
 
     List<SujetPfe> findByEnseignant_EmailOrderByIdDesc(String email);
 
+    List<SujetPfe> findAllByOrderByIdDesc();
+
     long countByEnseignant_Id(Long enseignantId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
