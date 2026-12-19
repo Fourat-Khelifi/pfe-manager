@@ -6,6 +6,31 @@
 </head>
 <body>
 <h1>Espace étudiant</h1>
+<h2>Suivi de mes PFE</h2>
+<p th:if="${#lists.isEmpty(sujets)}">Vous ne participez actuellement à aucun PFE.</p>
+<article th:each="sujet : ${sujets}">
+    <h3 th:text="${sujet.titre()}"></h3>
+    <p>État : <strong th:text="${sujet.statut()}"></strong></p>
+    <p>Encadrant :
+        <span th:text="${sujet.encadrant() != null ? sujet.encadrant() : 'Pas encore attribué'}"></span>
+    </p>
+    <p>Date de soutenance :
+        <span th:text="${sujet.dateSoutenance() != null ? sujet.dateSoutenance() : 'Pas encore planifiée'}"></span>
+    </p>
+    <p th:if="${sujet.heureSoutenance() != null}">
+        Heure : <span th:text="${sujet.heureSoutenance()}"></span>
+        <span> | Salle : </span><span th:text="${sujet.salle()}"></span>
+    </p>
+    <div th:if="${sujet.note() != null}">
+        <h4>Résultat publié</h4>
+        <p>Note : <strong th:text="${sujet.note() + ' / 20'}"></strong></p>
+        <p>Mention : <strong th:text="${sujet.mention()}"></strong></p>
+        <p>Remarques : <span th:text="${sujet.remarques()}"></span></p>
+    </div>
+    <p th:if="${sujet.note() == null}">Résultat : pas encore publié.</p>
+</article>
+
+<h2>Actions</h2>
 <ul>
     <li><a th:href="@{/etudiant/sujets/nouveau}">Déposer un sujet de PFE</a></li>
     <li><a th:href="@{/etudiant/sujets}">Mes sujets</a></li>

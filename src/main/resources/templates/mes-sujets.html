@@ -14,6 +14,20 @@
     Technologies : <span th:text="${sujet.technologies()}"></span><br>
     Entreprise : <span th:text="${sujet.entrepriseAccueil()}"></span><br>
     Encadrant professionnel : <span th:text="${sujet.encadrantProfessionnel()}"></span><br>
+    Enseignant encadrant :
+    <span th:text="${sujet.encadrant() != null ? sujet.encadrant() : 'Pas encore attribué'}"></span><br>
+    Date de soutenance :
+    <span th:text="${sujet.dateSoutenance() != null ? sujet.dateSoutenance() : 'Pas encore planifiée'}"></span><br>
+    <span th:if="${sujet.heureSoutenance() != null}">
+        Heure : <span th:text="${sujet.heureSoutenance()}"></span>
+        | Salle : <span th:text="${sujet.salle()}"></span><br>
+    </span>
+    <span th:if="${sujet.note() != null}">
+        Note : <strong th:text="${sujet.note() + ' / 20'}"></strong>
+        | Mention : <strong th:text="${sujet.mention()}"></strong><br>
+        Remarques : <span th:text="${sujet.remarques()}"></span><br>
+    </span>
+    <span th:if="${sujet.note() == null}">Résultat : pas encore publié.<br></span>
     Porteur : <span th:text="${sujet.porteur()}"></span><br>
     Binôme : <span th:text="${sujet.binome() != null ? sujet.binome() : 'Aucun'}"></span>
 </p>

@@ -23,7 +23,8 @@ public class SujetPfeController {
     }
 
     @GetMapping("/etudiant")
-    public String espaceEtudiant() {
+    public String espaceEtudiant(Authentication authentication, Model model) {
+        model.addAttribute("sujets", sujetPfeService.findSujetsByEtudiant(authentication.getName()));
         return "espace-etudiant";
     }
 

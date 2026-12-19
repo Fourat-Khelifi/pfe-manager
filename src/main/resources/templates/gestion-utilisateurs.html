@@ -5,9 +5,124 @@
     <title>Gestion des utilisateurs</title>
 </head>
 <body>
-<h1>Gestion des utilisateurs</h1>
+<h1>Tableau de bord administrateur</h1>
 <p th:if="${param.teacherCreated}">Enseignant créé.</p>
 <p th:if="${param.adminCreated}">Administrateur créé.</p>
+
+<h2>État des affectations</h2>
+<table>
+    <thead>
+    <tr>
+        <th>Sujets déposés</th>
+        <th>Sujets validés</th>
+        <th>Sujets encadrés</th>
+        <th>Sans encadrant</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td th:text="${nombreDeposes}"></td>
+        <td th:text="${nombreValides}"></td>
+        <td th:text="${nombreEncadres}"></td>
+        <td th:text="${nombreSansEncadrant}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>Charge des enseignants</h2>
+<p th:if="${#lists.isEmpty(chargesEnseignants)}">Aucun enseignant enregistré.</p>
+<table>
+    <thead>
+    <tr>
+        <th>Enseignant</th>
+        <th>PFE encadrés</th>
+        <th>Quota maximum</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="charge : ${chargesEnseignants}">
+        <td th:text="${charge.enseignant()}"></td>
+        <td th:text="${charge.nombrePfe()}"></td>
+        <td th:text="${charge.quota() != null ? charge.quota() : 'Non défini'}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>Soutenances</h2>
+<p>
+    Planifiées : <strong th:text="${#lists.size(soutenancesPlanifiees)}"></strong>
+    | Encadrés sans date : <strong th:text="${#lists.size(soutenancesNonPlanifiees)}"></strong>
+</p>
+<h3>Soutenances planifiées</h3>
+<p th:if="${#lists.isEmpty(soutenancesPlanifiees)}">Aucune soutenance planifiée.</p>
+<table>
+    <thead>
+    <tr>
+        <th>Sujet</th>
+        <th>Date</th>
+        <th>Heure</th>
+        <th>Salle</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="sujet : ${soutenancesPlanifiees}">
+        <td th:text="${sujet.titre()}"></td>
+        <td th:text="${sujet.dateSoutenance()}"></td>
+        <td th:text="${sujet.heureSoutenance()}"></td>
+        <td th:text="${sujet.salle()}"></td>
+    </tr>
+    </tbody>
+</table>
+<h3>Encadrés sans soutenance planifiée</h3>
+<p th:if="${#lists.isEmpty(soutenancesNonPlanifiees)}">Tous les sujets encadrés ont une soutenance planifiée.</p>
+<ul>
+    <li th:each="sujet : ${soutenancesNonPlanifiees}">
+        <span th:text="${sujet.titre()}"></span>
+        <span> - Encadrant : </span><span th:text="${sujet.encadrant()}"></span>
+    </li>
+</ul>
+
+<h2>Résultats</h2>
+<p>
+    Résultats saisis : <strong th:text="${#lists.size(resultats)}"></strong>
+    | Moyenne : <strong th:text="${moyenneNotes != null ? moyenneNotes + ' / 20' : 'Aucune note'}"></strong>
+</p>
+<table>
+    <thead>
+    <tr>
+        <th>Mention</th>
+        <th>Nombre de PFE</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="statistique : ${mentions}">
+        <td th:text="${statistique.mention()}"></td>
+        <td th:text="${statistique.nombre()}"></td>
+    </tr>
+    </tbody>
+</table>
+<h3>Notes et remarques</h3>
+<p th:if="${#lists.isEmpty(resultats)}">Aucun résultat enregistré.</p>
+<table>
+    <thead>
+    <tr>
+        <th>Sujet</th>
+        <th>Note</th>
+        <th>Mention</th>
+        <th>Remarques</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="sujet : ${resultats}">
+        <td th:text="${sujet.titre()}"></td>
+        <td th:text="${sujet.note() + ' / 20'}"></td>
+        <td th:text="${sujet.mention()}"></td>
+        <td th:text="${sujet.remarques()}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<h2>Gestion</h2>
 <ul>
     <li><a th:href="@{/admin/etudiants}">Voir les étudiants</a></li>
     <li><a th:href="@{/admin/enseignants}">Voir les enseignants</a></li>

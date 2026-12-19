@@ -1,12 +1,21 @@
 package com.example.pfemanager.controller;
 
+import com.example.pfemanager.dto.ChargeEnseignantDto;
 import com.example.pfemanager.dto.CreationSoutenanceDto;
 import com.example.pfemanager.dto.CreationEnseignantDto;
+import com.example.pfemanager.dto.MentionStatistiqueDto;
 import com.example.pfemanager.dto.ModificationCapaciteDto;
 import com.example.pfemanager.dto.SaisieResultatDto;
+import com.example.pfemanager.dto.SujetPfeListeDto;
 import com.example.pfemanager.dto.UserCreateDto;
+import com.example.pfemanager.model.MentionPfe;
+import com.example.pfemanager.model.StatutSujetPfe;
 import com.example.pfemanager.service.SujetPfeService;
 import com.example.pfemanager.service.UserService;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Arrays;
+import java.util.List;
 import org.springframework.security.core.Authentication;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
@@ -33,9 +42,59 @@ public class UserManagementController {
     }
 
     @GetMapping("/admin")
-    public String userManagement() {
+        public String userManagement(Model model) {
+        List<SujetPfeListeDto> sujets = sujetPfeService.findTousLesSujets();
+        var enseignants = userService.findAllEnseignants();
+        List<SujetPfeListeDto> resultats = sujets.stream()
+            .filter(sujet -> sujet.note() != null)
+            .toList();
+
+        model.addAttribute("nombreDeposes", countByStatus(sujets, StatutSujetPfe.DEPOSE));
+        model.addAttribute("nombreValides", countByStatus(sujets, StatutSujetPfe.VALIDE));
+        model.addAttribute("nombreEncadres", countByStatus(sujets, StatutSujetPfe.ENCADRE));
+        model.addAttribute("nombreSansEncadrant", sujets.stream()
+            .filter(sujet -> sujet.encadrantId() == null)
+            .count());
+
+        List<ChargeEnseignantDto> charges = enseignants.stream()
+            .map(enseignant -> new ChargeEnseignantDto(
+                enseignant.prenom() + " " + enseignant.nom(),
+                sujets.stream()
+                    .filter(sujet -> enseignant.id().equals(sujet.encadrantId()))
+                    .count(),
+                enseignant.nombreMaximumPfe()))
+            .toList();
+        model.addAttribute("chargesEnseignants", charges);
+
+        List<SujetPfeListeDto> soutenancesPlanifiees = sujets.stream()
+            .filter(sujet -> sujet.dateSoutenance() != null)
+            .toList();
+        List<SujetPfeListeDto> soutenancesNonPlanifiees = sujets.stream()
+            .filter(sujet -> sujet.encadrantId() != null && sujet.dateSoutenance() == null)
+            .toList();
+        model.addAttribute("soutenancesPlanifiees", soutenancesPlanifiees);
+        model.addAttribute("soutenancesNonPlanifiees", soutenancesNonPlanifiees);
+
+        BigDecimal moyenne = null;
+        if (!resultats.isEmpty()) {
+            BigDecimal total = resultats.stream()
+                .map(SujetPfeListeDto::note)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+            moyenne = total.divide(BigDecimal.valueOf(resultats.size()), 2, RoundingMode.HALF_UP);
+        }
+        model.addAttribute("resultats", resultats);
+        model.addAttribute("moyenneNotes", moyenne);
+        model.addAttribute("mentions", Arrays.stream(MentionPfe.values())
+            .map(mention -> new MentionStatistiqueDto(
+                mention,
+                resultats.stream().filter(sujet -> sujet.mention() == mention).count()))
+            .toList());
         return "gestion-utilisateurs";
     }
+
+        private long countByStatus(List<SujetPfeListeDto> sujets, StatutSujetPfe statut) {
+        return sujets.stream().filter(sujet -> sujet.statut() == statut).count();
+        }
 
     @GetMapping("/admin/sujets")
     public String subjectWorkflow(Model model) {
