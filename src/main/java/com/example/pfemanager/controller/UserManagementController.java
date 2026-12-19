@@ -3,6 +3,7 @@ package com.example.pfemanager.controller;
 import com.example.pfemanager.dto.CreationSoutenanceDto;
 import com.example.pfemanager.dto.CreationEnseignantDto;
 import com.example.pfemanager.dto.ModificationCapaciteDto;
+import com.example.pfemanager.dto.SaisieResultatDto;
 import com.example.pfemanager.dto.UserCreateDto;
 import com.example.pfemanager.service.SujetPfeService;
 import com.example.pfemanager.service.UserService;
@@ -75,15 +76,21 @@ public class UserManagementController {
         return "redirect:/admin/sujets";
     }
 
-    @PostMapping("/admin/sujets/{id}/soutenu")
-    public String marquerSoutenu(
+    @PostMapping("/admin/sujets/{id}/resultat")
+    public String enregistrerResultat(
             @PathVariable Long id,
+            @Valid @ModelAttribute("resultat") SaisieResultatDto resultat,
+            BindingResult bindingResult,
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
-        if (sujetPfeService.marquerSoutenu(id, authentication.getName())) {
-            redirectAttributes.addFlashAttribute("message", "Sujet marqué soutenu.");
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("erreur", "La note doit être comprise entre 0 et 20.");
+            return "redirect:/admin/sujets";
+        }
+        if (sujetPfeService.enregistrerResultat(id, resultat, authentication.getName())) {
+            redirectAttributes.addFlashAttribute("message", "Résultat enregistré. Le PFE est soutenu.");
         } else {
-            redirectAttributes.addFlashAttribute("erreur", "Le sujet ne peut pas être marqué soutenu.");
+            redirectAttributes.addFlashAttribute("erreur", "Le résultat ne peut pas être enregistré.");
         }
         return "redirect:/admin/sujets";
     }

@@ -2,6 +2,7 @@ package com.example.pfemanager.service.impl;
 
 import com.example.pfemanager.dto.CreationSoutenanceDto;
 import com.example.pfemanager.dto.DepotSujetPfeDto;
+import com.example.pfemanager.dto.SaisieResultatDto;
 import com.example.pfemanager.dto.SujetPfeListeDto;
 import com.example.pfemanager.model.Etudiant;
 import com.example.pfemanager.model.Enseignant;
@@ -322,7 +323,7 @@ public class SujetPfeServiceImpl implements SujetPfeService {
 
     @Override
     @Transactional
-    public boolean marquerSoutenu(Long sujetId, String emailAdministrateur) {
+    public boolean enregistrerResultat(Long sujetId, SaisieResultatDto dto, String emailAdministrateur) {
         if (!isAdmin(emailAdministrateur)) {
             return false;
         }
@@ -334,6 +335,15 @@ public class SujetPfeServiceImpl implements SujetPfeService {
         if (sujet.getStatut() != StatutSujetPfe.SOUTENANCE_PLANIFIEE) {
             return false;
         }
+        var soutenanceResult = soutenancePfeRepository.findBySujet_Id(sujetId);
+        if (soutenanceResult.isEmpty()) {
+            return false;
+        }
+
+        SoutenancePfe soutenance = soutenanceResult.get();
+        soutenance.setNote(dto.note());
+        soutenance.setMention(dto.mention());
+        soutenance.setRemarques(dto.remarques().trim());
         sujet.marquerSoutenu();
         return true;
     }
@@ -373,6 +383,7 @@ public class SujetPfeServiceImpl implements SujetPfeService {
                 .map(this::formatStudentName)
                 .findFirst()
                 .orElse(null);
+        SoutenancePfe soutenance = soutenancePfeRepository.findBySujet_Id(sujet.getId()).orElse(null);
 
         return new SujetPfeListeDto(
                 sujet.getId(),
@@ -383,7 +394,25 @@ public class SujetPfeServiceImpl implements SujetPfeService {
                 sujet.getEncadrantProfessionnel(),
                 porteur,
                 binome,
-                sujet.getStatut());
+                sujet.getStatut(),
+                formatTeacherName(sujet.getEnseignant()),
+                soutenance == null ? null : soutenance.getDate(),
+                soutenance == null ? null : soutenance.getHeure(),
+                soutenance == null ? null : soutenance.getSalle(),
+                soutenance == null ? null : formatTeacherName(soutenance.getRapporteur()),
+                soutenance == null ? null : formatTeacherName(soutenance.getPresident()),
+                soutenance == null ? null : formatTeacherName(soutenance.getMembre()),
+                soutenance == null ? null : soutenance.getNote(),
+                soutenance == null ? null : soutenance.getMention(),
+                soutenance == null ? null : soutenance.getRemarques());
+    }
+
+    private String formatTeacherName(Enseignant enseignant) {
+        if (enseignant == null) {
+            return null;
+        }
+        return (enseignant.getPrenom() == null ? "" : enseignant.getPrenom())
+                + " " + (enseignant.getNom() == null ? "" : enseignant.getNom());
     }
 
     private String formatStudentName(Etudiant etudiant) {

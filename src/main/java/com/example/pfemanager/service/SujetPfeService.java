@@ -2,6 +2,7 @@ package com.example.pfemanager.service;
 
 import com.example.pfemanager.dto.CreationSoutenanceDto;
 import com.example.pfemanager.dto.DepotSujetPfeDto;
+import com.example.pfemanager.dto.SaisieResultatDto;
 import com.example.pfemanager.dto.SujetPfeListeDto;
 import com.example.pfemanager.model.NiveauEtude;
 import java.util.List;
@@ -30,7 +31,7 @@ public interface SujetPfeService {
 
     boolean creerSoutenance(Long sujetId, CreationSoutenanceDto dto, String emailAdministrateur);
 
-    boolean marquerSoutenu(Long sujetId, String emailAdministrateur);
+    boolean enregistrerResultat(Long sujetId, SaisieResultatDto dto, String emailAdministrateur);
 
     List<SujetPfeListeDto> findTousLesSujets();
 

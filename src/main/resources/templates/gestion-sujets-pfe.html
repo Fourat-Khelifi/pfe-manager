@@ -17,6 +17,7 @@
         <th>Étudiant porteur</th>
         <th>Binôme</th>
         <th>Statut</th>
+        <th>Détails</th>
         <th>Action</th>
     </tr>
     </thead>
@@ -26,6 +27,51 @@
         <td th:text="${sujet.porteur()}"></td>
         <td th:text="${sujet.binome() != null ? sujet.binome() : 'Aucun'}"></td>
         <td th:text="${sujet.statut()}"></td>
+        <td>
+            <details>
+                <summary>Voir le dossier</summary>
+                <p><strong>Description :</strong> <span th:text="${sujet.description()}"></span></p>
+                <p><strong>Technologies :</strong> <span th:text="${sujet.technologies()}"></span></p>
+                <p><strong>Entreprise :</strong> <span th:text="${sujet.entrepriseAccueil()}"></span></p>
+                <p><strong>Encadrant professionnel :</strong>
+                    <span th:text="${sujet.encadrantProfessionnel() != null ? sujet.encadrantProfessionnel() : 'Non renseigné'}"></span>
+                </p>
+                <p><strong>Enseignant encadrant :</strong>
+                    <span th:text="${sujet.encadrant() != null ? sujet.encadrant() : 'Pas encore attribué'}"></span>
+                </p>
+                <h3>Soutenance</h3>
+                <p><strong>Date :</strong>
+                    <span th:text="${sujet.dateSoutenance() != null ? sujet.dateSoutenance() : 'Non planifiée'}"></span>
+                </p>
+                <p th:if="${sujet.heureSoutenance() != null}">
+                    <strong>Heure :</strong> <span th:text="${sujet.heureSoutenance()}"></span>
+                </p>
+                <p th:if="${sujet.salle() != null}">
+                    <strong>Salle :</strong> <span th:text="${sujet.salle()}"></span>
+                </p>
+                <p><strong>Encadrant du jury :</strong>
+                    <span th:text="${sujet.encadrant() != null ? sujet.encadrant() : 'Non défini'}"></span>
+                </p>
+                <p><strong>Rapporteur :</strong>
+                    <span th:text="${sujet.rapporteur() != null ? sujet.rapporteur() : 'Non défini'}"></span>
+                </p>
+                <p><strong>Président :</strong>
+                    <span th:text="${sujet.president() != null ? sujet.president() : 'Non défini'}"></span>
+                </p>
+                <p><strong>Autre membre :</strong>
+                    <span th:text="${sujet.membreJury() != null ? sujet.membreJury() : 'Aucun'}"></span>
+                </p>
+                <p><strong>Note :</strong>
+                    <span th:text="${sujet.note() != null ? sujet.note() + ' / 20' : 'Pas encore saisie'}"></span>
+                </p>
+                <p><strong>Mention :</strong>
+                    <span th:text="${sujet.mention() != null ? sujet.mention() : 'Pas encore saisie'}"></span>
+                </p>
+                <p><strong>Remarques du jury :</strong>
+                    <span th:text="${sujet.remarques() != null ? sujet.remarques() : 'Pas encore saisies'}"></span>
+                </p>
+            </details>
+        </td>
         <td>
             <form th:if="${sujet.statut().name() == 'DEPOSE'}"
                   th:action="@{/admin/sujets/{id}/valider(id=${sujet.id()})}" method="post">
@@ -69,8 +115,24 @@
                 <button type="submit">Planifier la soutenance</button>
             </form>
             <form th:if="${sujet.statut().name() == 'SOUTENANCE_PLANIFIEE'}"
-                  th:action="@{/admin/sujets/{id}/soutenu(id=${sujet.id()})}" method="post">
-                <button type="submit">Marquer soutenu</button>
+                  th:action="@{/admin/sujets/{id}/resultat(id=${sujet.id()})}" method="post">
+                <label>Note sur 20
+                    <input type="number" name="note" min="0" max="20" step="0.25" required>
+                </label>
+                <label>Mention
+                    <select name="mention" required>
+                        <option value="">Choisir</option>
+                        <option value="PASSABLE">Passable</option>
+                        <option value="ASSEZ_BIEN">Assez bien</option>
+                        <option value="BIEN">Bien</option>
+                        <option value="TRES_BIEN">Très bien</option>
+                        <option value="EXCELLENT">Excellent</option>
+                    </select>
+                </label>
+                <label>Remarques du jury
+                    <textarea name="remarques" maxlength="5000" required></textarea>
+                </label>
+                <button type="submit">Valider le résultat</button>
             </form>
         </td>
     </tr>

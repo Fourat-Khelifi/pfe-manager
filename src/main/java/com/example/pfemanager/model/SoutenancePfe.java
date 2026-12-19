@@ -7,7 +7,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import lombok.Getter;
@@ -53,4 +56,14 @@ public class SoutenancePfe {
     @ManyToOne
     @JoinColumn(name = "membre_id")
     private Enseignant membre;
+
+    @Column
+    private BigDecimal note;
+
+    @Enumerated(EnumType.STRING)
+    @Column
+    private MentionPfe mention;
+
+    @Column(length = 5000)
+    private String remarques;
 }
